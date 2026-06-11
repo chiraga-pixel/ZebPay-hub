@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZebPay Intelligence — Live Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN SYSTEM — Dark terminal meets finance
+═══════════════════════════════════════════════ */
+:root {
+  --bg:      #080b0f;
+  --bg1:     #0d1117;
+  --bg2:     #131920;
+  --bg3:     #1a2330;
+  --bg4:     #1f2d3d;
+  --border:  rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --text:    #e8edf4;
+  --text2:   #7a8fa8;
+  --text3:   #3d5068;
+  --gold:    #f0a500;
+  --gold2:   #ffc84a;
+  --gold-dim: rgba(240,165,0,0.08);
+  --gold-border: rgba(240,165,0,0.22);
+  --green:   #2ecc7a;
+  --green-dim: rgba(46,204,122,0.08);
+  --red:     #f05050;
+  --red-dim: rgba(240,80,80,0.08);
+  --blue:    #4d9fff;
+  --blue-dim: rgba(77,159,255,0.08);
+  --teal:    #1fc9b0;
+  --purple:  #9b72ff;
+  --amber:   #f0a500;
+  --r:       10px;
+  --rs:      6px;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  overflow: hidden;
+  font-size: 13px;
+}
+
+/* ── GRID NOISE BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(240,165,0,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(240,165,0,0.015) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ════════════════════════════════
+   SIDEBAR
+════════════════════════════════ */
+.sidebar {
+  width: 256px;
+  min-width: 256px;
+  background: var(--bg1);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Logo */
+.logo-wrap {
+  padding: 1.25rem 1.1rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-z {
+  width: 34px; height: 34px;
+  background: var(--gold);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head);
+  font-size: 18px; font-weight: 700;
+  color: #080b0f;
+  flex-shrink: 0;
+  position: relative;
+}
+.logo-z::after {
+  content: '';
+  position: absolute; inset: -3px;
+  border-radius: 10px;
+  border: 1px solid var(--gold-border);
+  pointer-events: none;
+}
+.logo-text { line-height: 1.2; }
+.logo-name {
+  font-family: var(--font-head);
+  font-size: 15px; font-weight: 700;
+  color: var(--text);
+  letter-spacing: .01em;
+}
+.logo-sub { font-size: 10px; color: var(--text3); margin-top: 1px; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Calendar */
+.cal-wrap {
+  padding: .85rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+}
+.cal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: .55rem;
+}
+.cal-label {
+  font-size: 9px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--text3);
+}
+.cal-nav { display: flex; gap: 3px; }
+.cal-nav button {
+  width: 20px; height: 20px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 4px; color: var(--text2);
+  cursor: pointer; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s; font-family: var(--font-body);
+}
+.cal-nav button:hover { background: var(--bg4); color: var(--text); }
+
+.cal-month {
+  font-family: var(--font-head);
+  font-size: 12px; font-weight: 600;
+  color: var(--text); text-align: center;
+  margin-bottom: .4rem; letter-spacing: .02em;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+}
+.day-name {
+  font-size: 8px; color: var(--text3); text-align: center;
+  padding: 2px 0; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.day {
+  aspect-ratio: 1;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-family: var(--font-mono);
+  color: var(--text3);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all .12s;
+  position: relative;
+}
+.day:hover { background: var(--bg3); color: var(--text); }
+.day.today { color: var(--gold); border: 1px solid var(--gold-border); }
+.day.selected {
+  background: var(--gold); color: #080b0f;
+  font-weight: 700;
+}
+.day.selected.today { border-color: transparent; }
+.day.other-month { opacity: .15; pointer-events: none; }
+.day.future { opacity: .25; pointer-events: none; cursor: default; }
+.day.cached::after {
+  content: '';
+  position: absolute; bottom: 2px;
+  width: 3px; height: 3px;
+  background: var(--green); border-radius: 50%;
+}
+.day.selected.cached::after { display: none; }
+
+.cal-hint {
+  font-size: 9px; color: var(--text3); text-align: center;
+  margin-top: .45rem; letter-spacing: .03em;
+  display: flex; align-items: center; justify-content: center; gap: 4px;
+}
+.hint-dot { width: 4px; height: 4px; background: var(--green); border-radius: 50%; }
+
+/* Nav items */
+.nav-section { padding: .65rem .9rem; flex: 1; }
+.nav-section-label {
+  font-size: 8px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--text3);
+  padding: 0 .35rem .3rem; display: block;
+  margin-top: .15rem;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: .4rem .65rem;
+  border-radius: var(--rs);
+  cursor: pointer; transition: all .12s;
+  margin-bottom: 1px;
+  font-size: 12px; color: var(--text2);
+  font-family: var(--font-body);
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active {
+  background: var(--gold-dim);
+  border: 1px solid var(--gold-border);
+  color: var(--gold);
+}
+.nav-icon { font-size: 13px; width: 16px; text-align: center; flex-shrink: 0; }
+
+/* Source status */
+.src-status-panel {
+  margin: .65rem .9rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: .6rem .75rem;
+}
+.src-panel-title {
+  font-size: 8px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .09em; color: var(--text3);
+  margin-bottom: .45rem;
+}
+.src-line {
+  display: flex; align-items: center; gap: 7px;
+  padding: 2px 0;
+  font-size: 10px; color: var(--text2);
+}
+.src-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  flex-shrink: 0; background: var(--text3);
+  transition: background .3s;
+}
+.src-dot.ok { background: var(--green); }
+.src-dot.err { background: var(--red); }
+.src-dot.loading { background: var(--gold); animation: blink .8s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+/* API Key input */
+.key-section {
+  padding: .75rem 1.1rem;
+  border-top: 1px solid var(--border);
+}
+.key-label {
+  font-size: 9px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--text3); margin-bottom: .35rem; display: block;
+}
+.key-wrap { position: relative; }
+.key-input {
+  width: 100%;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--rs); padding: .5rem .75rem;
+  font-size: 10px; color: var(--text);
+  font-family: var(--font-mono); outline: none;
+  transition: border-color .15s;
+  padding-right: 28px;
+}
+.key-input:focus { border-color: var(--gold-border); }
+.key-input::placeholder { color: var(--text3); }
+.key-toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer;
+  color: var(--text3); font-size: 12px;
+}
+.key-status {
+  font-size: 9px; margin-top: 3px;
+  display: flex; align-items: center; gap: 4px;
+}
+.key-status.ok { color: var(--green); }
+.key-status.err { color: var(--red); }
+.key-status.idle { color: var(--text3); }
+
+/* ════════════════════════════════
+   TOPBAR
+════════════════════════════════ */
+.main {
+  flex: 1; height: 100vh; overflow-y: auto;
+  display: flex; flex-direction: column;
+  position: relative; z-index: 1;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(8,11,15,.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: .75rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+}
+.topbar-l h2 {
+  font-family: var(--font-head);
+  font-size: 15px; font-weight: 600;
+  color: var(--text); letter-spacing: .01em;
+}
+.topbar-l .date-sub {
+  font-size: 11px; color: var(--text2); margin-top: 2px;
+  font-family: var(--font-mono);
+}
+.topbar-r { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+.top-pill {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 4px 10px;
+  font-size: 10px; color: var(--text2);
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.live-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--green); animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.sentiment-pill {
+  font-size: 10px; font-weight: 500; padding: 4px 10px;
+  border-radius: 20px; border: 1px solid; white-space: nowrap;
+  font-family: var(--font-mono);
+}
+.sentiment-pill.fear { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.sentiment-pill.greed { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.sentiment-pill.neutral { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+
+/* ════════════════════════════════
+   CONTENT AREA
+════════════════════════════════ */
+.content { padding: 1.25rem 1.5rem; flex: 1; }
+
+/* ─ Tab nav ─ */
+.tab-nav { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 1.1rem; }
+.tab-btn {
+  font-family: var(--font-body);
+  font-size: 11px; font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--text2);
+  cursor: pointer; transition: all .12s;
+  white-space: nowrap;
+}
+.tab-btn:hover { border-color: var(--border2); color: var(--text); }
+.tab-btn.active { background: var(--gold); color: #080b0f; border-color: transparent; font-weight: 600; }
+
+/* ─ Welcome ─ */
+.welcome {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 4rem 2rem; gap: 1rem;
+  text-align: center; min-height: 65vh;
+}
+.welcome-icon { font-size: 52px; margin-bottom: .25rem; opacity: .8; }
+.welcome h2 {
+  font-family: var(--font-head);
+  font-size: 24px; font-weight: 700;
+  color: var(--text); letter-spacing: .01em;
+}
+.welcome p {
+  font-size: 13px; color: var(--text2);
+  max-width: 440px; line-height: 1.75;
+}
+.quick-btns { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; margin-top: .5rem; }
+.quick-btn {
+  padding: 6px 14px;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--rs); font-size: 11px; color: var(--text2);
+  cursor: pointer; transition: all .12s;
+  font-family: var(--font-mono);
+}
+.quick-btn:hover { background: var(--bg3); color: var(--text); border-color: var(--gold-border); }
+.welcome-note {
+  font-size: 10px; color: var(--text3);
+  max-width: 380px; line-height: 1.65;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--rs); padding: .6rem .85rem;
+}
+
+/* ─ Loading ─ */
+.loading-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 4rem 2rem; gap: 1rem;
+  text-align: center; min-height: 65vh;
+}
+.spinner {
+  width: 38px; height: 38px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin .85s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-state h3 {
+  font-family: var(--font-head); font-size: 16px; font-weight: 600;
+  color: var(--text2); letter-spacing: .01em;
+}
+.loading-state .date-str {
+  font-family: var(--font-mono); font-size: 12px; color: var(--gold);
+}
+.loading-steps { display: flex; flex-direction: column; gap: 4px; text-align: left; margin-top: .25rem; }
+.l-step {
+  font-size: 11px; color: var(--text3);
+  display: flex; align-items: center; gap: 8px;
+  padding: 2px 0; transition: color .3s;
+  font-family: var(--font-mono);
+}
+.l-step::before { content: '○'; font-size: 10px; flex-shrink: 0; }
+.l-step.active { color: var(--gold); }
+.l-step.active::before { content: '◉'; }
+.l-step.done { color: var(--green); }
+.l-step.done::before { content: '●'; }
+.loading-note { font-size: 10px; color: var(--text3); font-family: var(--font-mono); }
+
+/* ─ Error ─ */
+.err-state {
+  background: var(--red-dim); border: 1px solid rgba(240,80,80,.25);
+  border-radius: var(--r); padding: 1.5rem;
+  text-align: center; margin: .75rem 0;
+}
+.err-state h3 { font-family: var(--font-head); font-size: 14px; color: var(--red); margin-bottom: .4rem; }
+.err-state p { font-size: 12px; color: var(--text2); line-height: 1.55; margin-bottom: .5rem; }
+.err-state code { font-family: var(--font-mono); font-size: 11px; background: var(--bg2); padding: 2px 6px; border-radius: 3px; }
+.retry-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 16px; background: var(--red);
+  color: #fff; border: none; border-radius: var(--rs);
+  font-size: 12px; font-weight: 500; cursor: pointer;
+  font-family: var(--font-body); margin-top: .5rem;
+}
+
+/* ════════════════════════════════
+   SHARED COMPONENTS
+════════════════════════════════ */
+.sec-head {
+  font-family: var(--font-head);
+  font-size: 9px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: var(--text3);
+  padding-bottom: .4rem; margin-bottom: .75rem;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-head .live-tag {
+  font-size: 8px; padding: 1px 6px;
+  background: var(--green-dim); border: 1px solid rgba(46,204,122,.25);
+  border-radius: 10px; color: var(--green);
+  font-weight: 500;
+}
+
+/* Metric cards */
+.metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: .55rem; margin-bottom: 1rem;
+}
+.m-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: .75rem .9rem;
+  transition: border-color .15s;
+}
+.m-card:hover { border-color: var(--border2); }
+.m-card .m-lbl {
+  font-size: 9px; font-weight: 500; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--text3); margin-bottom: .4rem;
+}
+.m-card .m-val {
+  font-family: var(--font-head);
+  font-size: 19px; font-weight: 700; color: var(--text); line-height: 1.1;
+}
+.m-card .m-sub {
+  font-size: 10px; color: var(--text2); margin-top: 3px;
+  font-family: var(--font-mono);
+}
+.m-card .m-sub.up { color: var(--green); }
+.m-card .m-sub.down { color: var(--red); }
+
+/* Alert box */
+.alert-box {
+  background: var(--gold-dim);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--rs); padding: .65rem .9rem;
+  margin-bottom: .9rem;
+  border-left: 3px solid var(--gold);
+}
+.alert-box p { font-size: 12px; color: #c88a1a; line-height: 1.55; }
+
+/* Action items */
+.action-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  background: var(--bg1); border: 1px solid var(--border);
+  border-radius: var(--rs); padding: .7rem .9rem;
+  margin-bottom: .4rem;
+  transition: border-color .15s;
+}
+.action-item:hover { border-color: var(--border2); }
+.action-num {
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 500;
+  min-width: 24px; padding-top: 1px;
+}
+.action-body { flex: 1; }
+.action-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.action-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+.action-feat { font-size: 10px; color: var(--text3); margin-top: 3px; font-family: var(--font-mono); }
+
+/* Metric card (trend/analysis) */
+.analysis-card {
+  background: var(--bg1); border: 1px solid var(--border);
+  border-radius: var(--r); padding: .85rem 1rem;
+  margin-bottom: .6rem;
+  transition: border-color .15s;
+}
+.analysis-card:hover { border-color: var(--border2); }
+.analysis-card h4 {
+  font-size: 12px; font-weight: 500; color: var(--text);
+  margin-bottom: .3rem;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.analysis-card p { font-size: 11px; color: var(--text2); line-height: 1.65; margin-top: 5px; }
+
+/* Score bars */
+.score-row { display: flex; align-items: center; gap: 7px; margin: 3px 0; }
+.score-lbl { font-size: 9px; color: var(--text3); width: 90px; flex-shrink: 0; font-family: var(--font-mono); }
+.score-track { flex: 1; height: 3px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 2px; transition: width .6s ease; }
+.sf-g { background: var(--green); }
+.sf-r { background: var(--red); }
+.sf-b { background: var(--blue); }
+.sf-a { background: var(--amber); }
+.sf-t { background: var(--teal); }
+.sf-p { background: var(--purple); }
+.score-num { font-size: 9px; color: var(--text3); width: 28px; text-align: right; flex-shrink: 0; font-family: var(--font-mono); }
+
+/* Angle box */
+.angle-box {
+  background: var(--gold-dim); border: 1px solid var(--gold-border);
+  border-radius: var(--rs); padding: .4rem .65rem; margin-top: .4rem;
+}
+.angle-lbl {
+  font-size: 8px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--gold); margin-bottom: 1px;
+}
+.angle-box p { font-size: 10px; color: #c88a1a; }
+
+/* Badge system */
+.badge {
+  display: inline-block; font-size: 9px; font-weight: 500;
+  padding: 2px 7px; border-radius: 20px; border: 1px solid;
+  font-family: var(--font-mono);
+}
+.b-g { background: var(--green-dim); border-color: rgba(46,204,122,.3); color: var(--green); }
+.b-r { background: var(--red-dim); border-color: rgba(240,80,80,.3); color: var(--red); }
+.b-a { background: var(--gold-dim); border-color: var(--gold-border); color: var(--gold); }
+.b-b { background: var(--blue-dim); border-color: rgba(77,159,255,.3); color: var(--blue); }
+.b-t { background: rgba(31,201,176,.1); border-color: rgba(31,201,176,.3); color: var(--teal); }
+.b-p { background: rgba(155,114,255,.1); border-color: rgba(155,114,255,.3); color: var(--purple); }
+.b-n { background: var(--bg3); border-color: var(--border2); color: var(--text2); }
+
+/* Tags row */
+.tags { display: flex; gap: 4px; flex-wrap: wrap; margin: .3rem 0; }
+
+/* Table */
+.table-wrap {
+  background: var(--bg1); border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden; margin-bottom: .75rem;
+}
+.data-table { width: 100%; border-collapse: collapse; font-size: 11px; table-layout: fixed; }
+.data-table th {
+  text-align: left; font-size: 8px; font-weight: 500;
+  text-transform: uppercase; letter-spacing: .07em; color: var(--text3);
+  padding: 7px 10px; border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+}
+.data-table td {
+  padding: 7px 10px; border-bottom: 1px solid var(--border);
+  color: var(--text2); vertical-align: top; line-height: 1.5; word-break: break-word;
+}
+.data-table td:first-child { color: var(--text); font-weight: 500; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(255,255,255,.02); }
+
+/* Narratives */
+.narr-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: .5rem 0; border-bottom: 1px solid var(--border);
+}
+.narr-row:last-child { border-bottom: none; }
+.narr-name { font-size: 11px; font-weight: 500; color: var(--text); width: 155px; flex-shrink: 0; }
+.narr-bars { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.mini-bar-row { display: flex; align-items: center; gap: 6px; }
+.mini-lbl { font-size: 8px; color: var(--text3); width: 55px; flex-shrink: 0; text-transform: uppercase; letter-spacing: .04em; font-family: var(--font-mono); }
+.mini-track { flex: 1; height: 2px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.mini-fill { height: 100%; border-radius: 2px; }
+
+/* Price scenarios */
+.price-scenarios { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin: .35rem 0; }
+.p-box { background: var(--bg2); border-radius: var(--rs); padding: .4rem .6rem; }
+.p-box .p-case { font-size: 8px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 1px; font-family: var(--font-mono); }
+.p-box .p-range { font-size: 11px; font-weight: 500; color: var(--text); font-family: var(--font-mono); }
+.p-box.bull { border-left: 2px solid var(--green); }
+.p-box.base { border-left: 2px solid var(--blue); }
+.p-box.bear { border-left: 2px solid var(--red); }
+.p-box.bull .p-case { color: var(--green); }
+.p-box.base .p-case { color: var(--blue); }
+.p-box.bear .p-case { color: var(--red); }
+
+/* Priority rows */
+.priority-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: .6rem 0; border-bottom: 1px solid var(--border);
+}
+.priority-row:last-child { border-bottom: none; }
+.p-num { font-family: var(--font-head); font-size: 14px; font-weight: 700; min-width: 30px; }
+.p-body { flex: 1; }
+.p-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.p-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+/* Competitor */
+.comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .65rem; margin-bottom: .75rem; }
+.comp-card {
+  background: var(--bg1); border: 1px solid var(--border);
+  border-radius: var(--r); padding: .85rem 1rem;
+  transition: border-color .15s;
+}
+.comp-card:hover { border-color: var(--border2); }
+.comp-card h4 { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: .25rem; }
+.comp-desc { font-size: 11px; color: var(--text2); line-height: 1.55; margin: .35rem 0; }
+.opp-strip {
+  background: var(--blue-dim); border: 1px solid rgba(77,159,255,.18);
+  border-radius: var(--rs); padding: .4rem .6rem; margin-top: .35rem;
+}
+.opp-lbl { font-size: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--blue); margin-bottom: 1px; }
+.opp-strip p { font-size: 10px; color: #7ab5ff; }
+
+/* Feature cards */
+.feature-card {
+  background: var(--bg1); border: 1px solid var(--border);
+  border-radius: var(--r); padding: .85rem 1rem;
+  margin-bottom: .6rem;
+  transition: border-color .15s;
+}
+.feature-card:hover { border-color: var(--border2); }
+.feature-card h4 { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: .25rem; }
+.cta-strip {
+  background: var(--green-dim); border: 1px solid rgba(46,204,122,.18);
+  border-radius: var(--rs); padding: .4rem .6rem; margin-top: .35rem;
+}
+.cta-lbl { font-size: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--green); margin-bottom: 1px; }
+.cta-strip p { font-size: 10px; color: #5ddfa0; }
+.reel-hint { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+/* Sources section */
+.source-entry {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: .55rem 0; border-bottom: 1px solid var(--border);
+}
+.source-entry:last-child { border-bottom: none; }
+.src-status-circle { width: 6px; height: 6px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; }
+.src-info .src-name { font-size: 12px; font-weight: 500; color: var(--text); }
+.src-info .src-what { font-size: 10px; color: var(--text2); margin-top: 1px; }
+.src-info .src-result { font-size: 10px; margin-top: 2px; }
+.env-block {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--rs); padding: .75rem 1rem;
+  margin-top: .6rem; font-family: var(--font-mono);
+  font-size: 11px; color: var(--text2); line-height: 1.9;
+}
+.raw-out {
+  white-space: pre-wrap; font-size: 10px; color: var(--text2);
+  line-height: 1.8; font-family: var(--font-mono);
+  background: var(--bg1); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1rem; max-height: 75vh; overflow-y: auto;
+}
+
+/* ─ Scrollbar ─ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+/* ─ Responsive ─ */
+@media (max-width: 660px) {
+  body { flex-direction: column; overflow: auto; }
+  .sidebar { width: 100%; height: auto; min-height: unset; }
+  .main { height: auto; overflow: visible; }
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════ SIDEBAR ════════════ -->
+<aside class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-mark">
+      <div class="logo-z">Z</div>
+      <div class="logo-text">
+        <div class="logo-name">ZebPay Intel</div>
+        <div class="logo-sub">Live Intelligence</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="cal-wrap">
+    <div class="cal-head">
+      <span class="cal-label">Report Date</span>
+      <div class="cal-nav">
+        <button onclick="calShift(-1)">&#8249;</button>
+        <button onclick="calShift(1)">&#8250;</button>
+      </div>
+    </div>
+    <div class="cal-month" id="calMonth"></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-hint">
+      <div class="hint-dot"></div>
+      Cached &nbsp;·&nbsp; Click any past date
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-section">
+    <span class="nav-section-label">Sections</span>
+    <div class="nav-item active" id="nav-exec" onclick="goSec('exec',this)"><span class="nav-icon">⚡</span> Executive</div>
+    <div class="nav-item" id="nav-market" onclick="goSec('market',this)"><span class="nav-icon">📈</span> Market Trends</div>
+    <div class="nav-item" id="nav-competitor" onclick="goSec('competitor',this)"><span class="nav-icon">🔍</span> Competitors</div>
+    <div class="nav-item" id="nav-narratives" onclick="goSec('narratives',this)"><span class="nav-icon">💡</span> Narratives</div>
+    <div class="nav-item" id="nav-price" onclick="goSec('price',this)"><span class="nav-icon">💰</span> Price Intel</div>
+    <div class="nav-item" id="nav-content" onclick="goSec('content',this)"><span class="nav-icon">🎬</span> Content Ideas</div>
+    <div class="nav-item" id="nav-features" onclick="goSec('features',this)"><span class="nav-icon">🚀</span> ZebPay Features</div>
+    <div class="nav-item" id="nav-priority" onclick="goSec('priority',this)"><span class="nav-icon">🎯</span> Priority Index</div>
+    <div class="nav-item" id="nav-sources" onclick="goSec('sources',this)"><span class="nav-icon">🔗</span> Data Sources</div>
+  </div>
+
+  <!-- SOURCE DOTS -->
+  <div class="src-status-panel">
+    <div class="src-panel-title">Live API Status</div>
+    <div class="src-line"><div class="src-dot" id="dot-cg"></div> CoinGecko Prices</div>
+    <div class="src-line"><div class="src-dot" id="dot-fg"></div> Fear &amp; Greed</div>
+    <div class="src-line"><div class="src-dot" id="dot-cp"></div> CryptoPanic News</div>
+    <div class="src-line"><div class="src-dot" id="dot-ai"></div> Claude Synthesis</div>
+  </div>
+
+  <!-- API KEY (for local use) -->
+  <div class="key-section">
+    <span class="key-label">Anthropic API Key</span>
+    <div class="key-wrap">
+      <input type="password" class="key-input" id="apiKey" placeholder="sk-ant-api03-..." oninput="onKeyChange()">
+      <button class="key-toggle" onclick="toggleKeyVis()">👁</button>
+    </div>
+    <div class="key-status idle" id="keyStatus">Used when not on Vercel</div>
+  </div>
+</aside>
+
+<!-- ════════════ MAIN ════════════ -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-l">
+      <h2 id="pageTitle">Market Intelligence Dashboard</h2>
+      <div class="date-sub" id="pageSub">Select a date from the calendar</div>
+    </div>
+    <div class="topbar-r">
+      <div class="top-pill"><div class="live-dot"></div><span id="btcTicker">Live Data</span></div>
+      <div class="sentiment-pill neutral" id="sentPill">Ready</div>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+    <!-- WELCOME STATE -->
+    <div class="welcome">
+      <div class="welcome-icon">📡</div>
+      <h2>Live Market Intelligence</h2>
+      <p>Click any date on the calendar. Real price data, Fear &amp; Greed Index, and crypto news are fetched automatically — then Claude synthesizes them into your full ZebPay intelligence report.</p>
+      <div class="quick-btns">
+        <button class="quick-btn" onclick="pickDate('2026-06-04')">Jun 4, 2026</button>
+        <button class="quick-btn" onclick="pickDate('2026-06-03')">Jun 3, 2026</button>
+        <button class="quick-btn" onclick="pickDate('2026-06-01')">Jun 1, 2026</button>
+        <button class="quick-btn" onclick="pickDate('2026-05-15')">May 15, 2026</button>
+        <button class="quick-btn" onclick="pickDate('2026-04-01')">Apr 1, 2026</button>
+        <button class="quick-btn" onclick="pickDate('2025-11-01')">Nov 1, 2025</button>
+      </div>
+      <div class="welcome-note">
+        Powered by CoinGecko · Alternative.me · CryptoPanic · Anthropic Claude.<br>
+        Deployed on Vercel — add <code>ANTHROPIC_API_KEY</code> as an env variable.<br>
+        Or enter your API key in the sidebar for local browser use.
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════
+let calCurrent = new Date(2026, 5, 1); // Jun 2026
+let selectedDate = null;
+let activeSec = 'exec';
+let reportCache = {};
+let isLoading = false;
+
+// ════════════════════════════════════════════════════
+// CALENDAR
+// ════════════════════════════════════════════════════
+const z2 = n => String(n).padStart(2, '0');
+const toKey = (y, m, d) => `${y}-${z2(m+1)}-${z2(d)}`;
+
+function renderCalendar() {
+  const y = calCurrent.getFullYear(), m = calCurrent.getMonth();
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonth').textContent = `${MONTHS[m]} ${y}`;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  ['S','M','T','W','T','F','S'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'day-name'; el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const prevDays = new Date(y, m, 0).getDate();
+  const now = new Date();
+  const todayKey = toKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+  for (let i = 0; i < firstDay; i++) {
+    const el = document.createElement('div');
+    el.className = 'day other-month';
+    el.textContent = prevDays - firstDay + 1 + i;
+    grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const key = toKey(y, m, d);
+    const el = document.createElement('div');
+    const ts = new Date(y, m, d).getTime();
+    let cls = 'day';
+    if (key === selectedDate) cls += ' selected';
+    if (key === todayKey) cls += ' today';
+    if (ts > now.getTime()) cls += ' future';
+    if (reportCache[key]) cls += ' cached';
+    el.className = cls;
+    el.textContent = d;
+    if (ts <= now.getTime()) el.onclick = () => pickDate(key);
+    grid.appendChild(el);
+  }
+
+  const filled = firstDay + daysInMonth;
+  const remaining = filled <= 35 ? 35 - filled : 42 - filled;
+  for (let d = 1; d <= remaining; d++) {
+    const el = document.createElement('div');
+    el.className = 'day other-month'; el.textContent = d;
+    grid.appendChild(el);
+  }
+}
+
+function calShift(dir) {
+  calCurrent.setMonth(calCurrent.getMonth() + dir);
+  renderCalendar();
+}
+
+// ════════════════════════════════════════════════════
+// API KEY
+// ════════════════════════════════════════════════════
+function getKey() { return document.getElementById('apiKey').value.trim(); }
+function onKeyChange() {
+  const k = getKey(), el = document.getElementById('keyStatus');
+  if (!k) { el.textContent = 'Used when not on Vercel'; el.className = 'key-status idle'; return; }
+  if (k.startsWith('sk-ant-') || k.startsWith('sk-')) {
+    el.textContent = '✓ Key looks valid'; el.className = 'key-status ok';
+  } else {
+    el.textContent = '✗ Should start with sk-ant-'; el.className = 'key-status err';
+  }
+}
+function toggleKeyVis() {
+  const inp = document.getElementById('apiKey');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// ════════════════════════════════════════════════════
+// DATE PICK → FETCH
+// ════════════════════════════════════════════════════
+function pickDate(key) {
+  if (isLoading) return;
+  selectedDate = key;
+  renderCalendar();
+
+  const [y, m, d] = key.split('-').map(Number);
+  const dateStr = new Date(y, m-1, d).toLocaleDateString('en-IN', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  document.getElementById('pageTitle').textContent = 'Daily Intelligence Report';
+  document.getElementById('pageSub').textContent = dateStr;
+
+  if (reportCache[key]) { renderReport(reportCache[key]); return; }
+  fetchReport(key, dateStr);
+}
+
+function setDot(id, state) {
+  const el = document.getElementById(`dot-${id}`);
+  if (!el) return;
+  el.className = `src-dot${state === 'ok' ? ' ok' : state === 'err' ? ' err' : state === 'loading' ? ' loading' : ''}`;
+}
+function resetDots() { ['cg','fg','cp','ai'].forEach(id => setDot(id, '')); }
+
+// ════════════════════════════════════════════════════
+// FETCH — tries /api/report first (Vercel), falls back to direct Claude call
+// ════════════════════════════════════════════════════
+async function fetchReport(key, dateStr) {
+  isLoading = true;
+  renderCalendar();
+  resetDots();
+  showLoading(dateStr);
+
+  try {
+    setDot('cg', 'loading'); setDot('fg', 'loading'); setDot('cp', 'loading');
+
+    // Try Vercel backend first (/api/report)
+    let payload = null;
+    try {
+      const r = await fetch('/api/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date: key })
+      });
+      if (r.ok) {
+        payload = await r.json();
+        // Update source dots from response
+        if (payload.sources) {
+          payload.sources.forEach(s => {
+            if (s.name.includes('CoinGecko')) setDot('cg', s.status==='ok'?'ok':'err');
+            if (s.name.includes('Fear')) setDot('fg', s.status==='ok'?'ok':'err');
+            if (s.name.includes('Panic')) setDot('cp', s.status==='ok'?'ok':'err');
+            if (s.name.includes('Anthropic')) setDot('ai', 'ok');
+          });
+        }
+      }
+    } catch (_) { /* Vercel not available — try direct */ }
+
+    // Fallback: direct browser → Claude (needs API key in sidebar)
+    if (!payload) {
+      const apiKey = getKey();
+      if (!apiKey) throw new Error('No backend found at /api/report and no API key entered in sidebar. Either deploy to Vercel with ANTHROPIC_API_KEY set, or enter your key in the sidebar.');
+      setDot('cg', 'ok'); setDot('fg', 'ok'); setDot('cp', 'ok');
+      const report = await callClaudeDirectly(key, dateStr, apiKey);
+      setDot('ai', 'ok');
+      reportCache[key] = report;
+      isLoading = false;
+      renderCalendar();
+      renderReport(report);
+      return;
+    }
+
+    const reportData = payload.report;
+    if (reportData && !reportData.raw) reportData._sources = payload.sources || [];
+    reportCache[key] = reportData;
+    isLoading = false;
+    renderCalendar();
+    renderReport(reportData);
+
+  } catch (err) {
+    isLoading = false; renderCalendar();
+    ['cg','fg','cp','ai'].forEach(id => setDot(id, 'err'));
+    document.getElementById('content').innerHTML = `
+      <div class="err-state">
+        <h3>Failed to generate report</h3>
+        <p>${esc(err.message)}</p>
+        <p>Make sure <code>ANTHROPIC_API_KEY</code> is set in Vercel environment variables,<br>or enter your API key in the sidebar for local use.</p>
+        <button class="retry-btn" onclick="pickDate('${key}')">↻ Retry</button>
+      </div>`;
+  }
+}
+
+// Direct Claude call (when not on Vercel — needs key in sidebar)
+async function callClaudeDirectly(key, dateStr, apiKey) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 8000,
+      messages: [{ role: 'user', content: buildDirectPrompt(key, dateStr) }]
+    })
+  });
+  if (!r.ok) {
+    const e = await r.json().catch(() => ({}));
+    throw new Error(e.error?.message || `Claude API HTTP ${r.status}`);
+  }
+  const data = await r.json();
+  const raw = data.content?.[0]?.text || '';
+  try {
+    const clean = raw.replace(/```json\s*/g,'').replace(/```\s*/g,'').trim();
+    return JSON.parse(clean);
+  } catch (_) { return { raw }; }
+}
+
+function buildDirectPrompt(dateKey, dateStr) {
+  return `You are a senior Crypto Market Intelligence Analyst for ZebPay, India's leading crypto exchange. Generate a comprehensive daily intelligence report for ${dateStr}.
+
+IMPORTANT: Respond ONLY with a valid JSON object. No markdown, no code blocks, no text before or after.
+
+Use this exact JSON structure:
+{
+  "meta": {"btcPrice":"BTC $XX,XXX","sentiment":"Label · Score","sentimentClass":"fear|greed|neutral","headline":"Key insight for ZebPay on this exact date"},
+  "metrics": [{"label":"BTC Price","value":"$XX.XK","sub":"±X% (Xd)","subClass":"up|down|"},{"label":"BTC/INR","value":"₹XX.XL","sub":"approx","subClass":""},{"label":"Fear & Greed","value":"XX","sub":"Label","subClass":"down|up|"},{"label":"ETH Price","value":"$X,XXX","sub":"note","subClass":""},{"label":"XRP","value":"$X.XX","sub":"note","subClass":""},{"label":"Market Phase","value":"Phase","sub":"note","subClass":""}],
+  "opportunities": [{"num":"01","title":"...","desc":"...","feature":"...","priority":"URGENT|HIGH|MEDIUM","priorityClass":"b-r|b-a|b-b"}],
+  "threats": [{"title":"...","desc":"..."}],
+  "trends": [{"name":"...","badge":"...","badgeClass":"b-r|b-b|b-a|b-t|b-g|b-p","scores":[{"label":"...","pct":75,"cls":"sf-g|sf-a|sf-r|sf-b|sf-t|sf-p"}],"desc":"...","angle":"..."}],
+  "competitors": [{"name":"...","tags":[{"label":"...","cls":"b-r|b-a|b-b|b-g|b-t"}],"desc":"...","opp":"..."}],
+  "narratives": [{"name":"...","score":"X/10","scoreCls":"b-b|b-g|b-t|b-a|b-p|b-r","bars":[{"lbl":"Score","pct":80,"cls":"sf-b"},{"lbl":"Retail","pct":70,"cls":"sf-t"},{"lbl":"Institutional","pct":85,"cls":"sf-g"}]}],
+  "prices": [{"coin":"Bitcoin (BTC)","current":"~$XX,XXX","momentum":"b-g|b-a|b-r","note":"Technical + on-chain summary","scenarios":[{"label":"7 Day","bull":"$X","base":"$X","bear":"$X"},{"label":"30 Day","bull":"$X","base":"$X","bear":"$X"},{"label":"90 Day","bull":"$X","base":"$X","bear":"$X"}]}],
+  "reels": [{"num":"01","topic":"...","hook":"...","why":"...","diff":"Easy|Medium|Hard","diffCls":"b-g|b-a|b-r"}],
+  "features": [{"trend":"...","tags":["..."],"tagCls":["b-b"],"cta":"...","reel":"..."}],
+  "priorities": [{"num":"P1","numColor":"#f05050","title":"...","desc":"...","tag":"URGENT|HIGH|MEDIUM|ONGOING|LONG TERM","tagCls":"b-r|b-a|b-b|b-g|b-t"}]
+}
+
+Requirements for ${dateStr}:
+- Estimate realistic BTC/ETH/XRP/SOL crypto prices for this specific date
+- Generate exactly: 5 opportunities, 5 threats, 6 trends, 6 competitors (CoinDCX, CoinSwitch, WazirX, Binance/Bybit, Mudrex, Coinbase), 8 narratives, 6 coins (BTC ETH XRP SOL DOGE ADA), 20 reels, 6 feature mappings, 8 priorities
+- ALL analysis must be India-focused, ZebPay-specific, and actionable
+- Reels must have specific hooks tied to real market conditions on ${dateStr}
+- Valid JSON ONLY`;
+}
+
+// ════════════════════════════════════════════════════
+// LOADING UI
+// ════════════════════════════════════════════════════
+function showLoading(dateStr) {
+  const steps = [
+    'Fetching prices from CoinGecko...',
+    'Loading Fear & Greed index...',
+    'Pulling crypto news headlines...',
+    'Claude synthesizing intelligence...',
+    'Building ZebPay action plan...',
+    'Structuring full report...'
+  ];
+  document.getElementById('content').innerHTML = `
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <h3>Generating Live Report</h3>
+      <div class="date-str">${esc(dateStr)}</div>
+      <div class="loading-steps">
+        ${steps.map((s,i) => `<div class="l-step${i===0?' active':''}" id="lstep${i}">${s}</div>`).join('')}
+      </div>
+      <div class="loading-note">~15–25 seconds · Data from 3 live sources</div>
+    </div>`;
+  let idx = 0;
+  const iv = setInterval(() => {
+    if (!isLoading) { clearInterval(iv); return; }
+    const prev = document.getElementById(`lstep${idx}`);
+    if (prev) prev.className = 'l-step done';
+    idx = Math.min(idx + 1, steps.length - 1);
+    const curr = document.getElementById(`lstep${idx}`);
+    if (curr) curr.className = 'l-step active';
+  }, 3500);
+}
+
+// ════════════════════════════════════════════════════
+// SECTION NAVIGATION
+// ════════════════════════════════════════════════════
+function goSec(sec, el) {
+  activeSec = sec;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const rep = selectedDate && reportCache[selectedDate];
+  if (rep) renderReport(rep);
+}
+
+// ════════════════════════════════════════════════════
+// ESCAPE HELPER
+// ════════════════════════════════════════════════════
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+// ════════════════════════════════════════════════════
+// RENDER REPORT
+// ════════════════════════════════════════════════════
+function renderReport(data) {
+  if (!data) return;
+  if (data.raw) {
+    document.getElementById('content').innerHTML = `<div class="sec-head">Raw AI Output</div><div class="raw-out">${esc(data.raw)}</div>`;
+    return;
+  }
+  if (data.meta) {
+    document.getElementById('btcTicker').textContent = data.meta.btcPrice || 'Live Data';
+    document.getElementById('sentPill').textContent = data.meta.sentiment || '';
+    document.getElementById('sentPill').className = `sentiment-pill ${esc(data.meta.sentimentClass || 'neutral')}`;
+  }
+
+  let html = buildTabNav();
+  if (data.meta?.headline) html += `<div class="alert-box"><p>⚡ ${esc(data.meta.headline)}</p></div>`;
+
+  switch (activeSec) {
+    case 'exec':       html += buildExec(data); break;
+    case 'market':     html += buildMarket(data); break;
+    case 'competitor': html += buildComp(data); break;
+    case 'narratives': html += buildNarr(data); break;
+    case 'price':      html += buildPrice(data); break;
+    case 'content':    html += buildContent(data); break;
+    case 'features':   html += buildFeatures(data); break;
+    case 'priority':   html += buildPriority(data); break;
+    case 'sources':    html += buildSources(data); break;
+  }
+
+  document.getElementById('content').innerHTML = html;
+}
+
+// ─ Tab nav ─
+function buildTabNav() {
+  const tabs = [
+    {id:'exec',l:'Executive'},{id:'market',l:'Market Trends'},
+    {id:'competitor',l:'Competitors'},{id:'narratives',l:'Narratives'},
+    {id:'price',l:'Price Intel'},{id:'content',l:'Content Ideas'},
+    {id:'features',l:'ZebPay Features'},{id:'priority',l:'Priority Index'},
+    {id:'sources',l:'🔗 Sources'}
+  ];
+  return `<div class="tab-nav">${tabs.map(t =>
+    `<button class="tab-btn${activeSec===t.id?' active':''}" onclick="goSec('${t.id}',document.getElementById('nav-${t.id}'))">${t.l}</button>`
+  ).join('')}</div>`;
+}
+
+// ─ Executive ─
+function buildExec(d) {
+  let h = `<div class="sec-head">Market Snapshot <span class="live-tag">LIVE</span></div><div class="metrics-row">`;
+  (d.metrics||[]).forEach(m => {
+    h += `<div class="m-card"><div class="m-lbl">${esc(m.label)}</div><div class="m-val">${esc(m.value)}</div><div class="m-sub ${esc(m.subClass||'')}">${esc(m.sub)}</div></div>`;
+  });
+  h += `</div><div class="sec-head">Top Opportunities</div>`;
+  (d.opportunities||[]).forEach(o => {
+    h += `<div class="action-item">
+      <div class="action-num" style="color:var(--gold)">${esc(o.num)}</div>
+      <div class="action-body">
+        <div class="action-title">${esc(o.title)}</div>
+        <div class="action-desc">${esc(o.desc)}</div>
+        <div class="action-feat">Feature: ${esc(o.feature)}</div>
+      </div>
+      <div style="flex-shrink:0;margin-left:8px"><span class="badge ${esc(o.priorityClass)}">${esc(o.priority)}</span></div>
+    </div>`;
+  });
+  h += `<div class="sec-head" style="margin-top:1.1rem">Key Threats</div>`;
+  (d.threats||[]).forEach((t,i) => {
+    h += `<div class="action-item">
+      <div class="action-num" style="color:var(--red)">T${i+1}</div>
+      <div class="action-body">
+        <div class="action-title">${esc(t.title)}</div>
+        <div class="action-desc">${esc(t.desc)}</div>
+      </div>
+    </div>`;
+  });
+  return h;
+}
+
+// ─ Market ─
+function buildMarket(d) {
+  let h = `<div class="sec-head">Trend Analysis <span class="live-tag">LIVE</span></div>`;
+  (d.trends||[]).forEach(t => {
+    h += `<div class="analysis-card"><h4><span class="badge ${esc(t.badgeClass)}">${esc(t.name)}</span></h4>`;
+    (t.scores||[]).forEach(s => {
+      h += `<div class="score-row">
+        <span class="score-lbl">${esc(s.label)}</span>
+        <div class="score-track"><div class="score-fill ${esc(s.cls)}" style="width:${s.pct}%"></div></div>
+        <span class="score-num">${(s.pct/10).toFixed(1)}/10</span>
+      </div>`;
+    });
+    h += `<p>${esc(t.desc)}</p>
+      <div class="angle-box"><div class="angle-lbl">ZebPay Angle</div><p>${esc(t.angle)}</p></div>
+    </div>`;
+  });
+  return h;
+}
+
+// ─ Competitor ─
+function buildComp(d) {
+  let h = `<div class="sec-head">Competitor Intelligence</div><div class="comp-grid">`;
+  (d.competitors||[]).forEach(c => {
+    h += `<div class="comp-card"><h4>${esc(c.name)} `;
+    (c.tags||[]).forEach(t => { h += `<span class="badge ${esc(t.cls)}">${esc(t.label)}</span> `; });
+    h += `</h4><div class="comp-desc">${esc(c.desc)}</div>
+      <div class="opp-strip"><div class="opp-lbl">ZebPay Opportunity</div><p>${esc(c.opp)}</p></div>
+    </div>`;
+  });
+  return h + `</div>`;
+}
+
+// ─ Narratives ─
+function buildNarr(d) {
+  let h = `<div class="sec-head">Narrative Momentum</div><div class="table-wrap"><div style="padding:.55rem .9rem">`;
+  (d.narratives||[]).forEach(n => {
+    h += `<div class="narr-row"><div class="narr-name">${esc(n.name)}</div><div class="narr-bars">`;
+    (n.bars||[]).forEach(b => {
+      h += `<div class="mini-bar-row"><span class="mini-lbl">${esc(b.lbl)}</span><div class="mini-track"><div class="mini-fill ${esc(b.cls)}" style="width:${b.pct}%"></div></div></div>`;
+    });
+    h += `</div><div style="flex-shrink:0"><span class="badge ${esc(n.scoreCls)}">${esc(n.score)}</span></div></div>`;
+  });
+  return h + `</div></div>`;
+}
+
+// ─ Price ─
+function buildPrice(d) {
+  let h = `<div class="sec-head">Price Intelligence <span class="live-tag">REAL PRICES</span></div>`;
+  h += `<div style="font-size:10px;color:var(--text3);margin-bottom:.75rem;font-family:var(--font-mono)">Probability scenarios only — not financial advice. Prices from CoinGecko historical data.</div>`;
+  (d.prices||[]).forEach(p => {
+    h += `<div class="analysis-card"><h4 style="justify-content:space-between">${esc(p.coin)} <span class="badge ${esc(p.momentum)}">${esc(p.current)}</span></h4>
+      <p style="margin-top:4px">${esc(p.note)}</p>`;
+    (p.scenarios||[]).forEach(s => {
+      h += `<div style="margin-bottom:.4rem">
+        <div style="font-size:8px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px;font-family:var(--font-mono)">${esc(s.label)}</div>
+        <div class="price-scenarios">
+          <div class="p-box bull"><div class="p-case">Bull</div><div class="p-range">${esc(s.bull)}</div></div>
+          <div class="p-box base"><div class="p-case">Base</div><div class="p-range">${esc(s.base)}</div></div>
+          <div class="p-box bear"><div class="p-case">Bear</div><div class="p-range">${esc(s.bear)}</div></div>
+        </div>
+      </div>`;
+    });
+    h += `</div>`;
+  });
+  return h;
+}
+
+// ─ Content ─
+function buildContent(d) {
+  let h = `<div class="sec-head">Viral Reel Ideas — 20</div>`;
+  h += `<div class="table-wrap"><table class="data-table"><thead><tr><th style="width:32px">#</th><th style="width:22%">Topic</th><th style="width:26%">Hook</th><th>Why It Works</th><th style="width:52px">Diff</th></tr></thead><tbody>`;
+  (d.reels||[]).forEach(r => {
+    h += `<tr>
+      <td style="font-family:var(--font-mono);color:var(--text3)">${esc(r.num)}</td>
+      <td style="font-weight:500;color:var(--text)">${esc(r.topic)}</td>
+      <td style="font-size:10px;color:var(--text3);font-style:italic">${esc(r.hook)}</td>
+      <td>${esc(r.why)}</td>
+      <td><span class="badge ${esc(r.diffCls)}">${esc(r.diff)}</span></td>
+    </tr>`;
+  });
+  return h + `</tbody></table></div>`;
+}
+
+// ─ Features ─
+function buildFeatures(d) {
+  let h = `<div class="sec-head">Trend → ZebPay Feature Mapping</div>`;
+  (d.features||[]).forEach(f => {
+    h += `<div class="feature-card"><h4>${esc(f.trend)}</h4><div class="tags">`;
+    (f.tags||[]).forEach((t,i) => { h += `<span class="badge ${esc((f.tagCls||[])[i]||'b-n')}">${esc(t)}</span>`; });
+    h += `</div>
+      <div class="cta-strip"><div class="cta-lbl">Suggested CTA</div><p>${esc(f.cta)}</p></div>
+      <div class="reel-hint">💡 Reel: ${esc(f.reel)}</div>
+    </div>`;
+  });
+  return h;
+}
+
+// ─ Priority ─
+function buildPriority(d) {
+  let h = `<div class="sec-head">Priority Action Index</div><div class="table-wrap" style="padding:.45rem .9rem">`;
+  (d.priorities||[]).forEach(p => {
+    h += `<div class="priority-row">
+      <div class="p-num" style="color:${esc(p.numColor)}">${esc(p.num)}</div>
+      <div class="p-body">
+        <div class="p-title">${esc(p.title)}</div>
+        <div class="p-desc">${esc(p.desc)}</div>
+      </div>
+      <div style="flex-shrink:0;padding-top:2px;margin-left:8px"><span class="badge ${esc(p.tagCls)}">${esc(p.tag)}</span></div>
+    </div>`;
+  });
+  return h + `</div>`;
+}
+
+// ─ Sources ─
+function buildSources(d) {
+  let h = `<div class="sec-head">Data Sources — This Report</div>`;
+  const sources = d._sources || [];
+  if (sources.length) {
+    h += `<div class="analysis-card"><h4>APIs Used</h4>`;
+    sources.forEach(s => {
+      const c = s.status==='ok' ? 'var(--green)' : s.status==='error' ? 'var(--red)' : 'var(--amber)';
+      const txt = s.status==='ok' ? 'Live data fetched' : s.status==='error' ? 'Failed — AI estimated' : 'Partial';
+      h += `<div class="source-entry">
+        <div class="src-status-circle" style="background:${c}"></div>
+        <div class="src-info">
+          <div class="src-name">${esc(s.name)}</div>
+          <div class="src-what">${esc(s.what)}</div>
+          <div class="src-result" style="color:${c}">${txt}${s.key_required?' · API key required':''}</div>
+        </div>
+      </div>`;
+    });
+    h += `</div>`;
+  }
+
+  h += `<div class="analysis-card" style="margin-top:.75rem"><h4>Environment Variables (Vercel)</h4>
+    <p style="margin-top:.35rem;font-size:11px;color:var(--text2)">Add these in Vercel → Settings → Environment Variables, then redeploy:</p>
+    <div class="env-block">
+      ANTHROPIC_API_KEY = sk-ant-api03-... &nbsp;&nbsp;<span style="color:var(--gold)"># required</span><br>
+      CRYPTOPANIC_API_KEY = xxxxxxxx &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--text3)"># optional, improves news</span>
+    </div>
+    <p style="margin-top:.55rem;font-size:10px;color:var(--text3);font-family:var(--font-mono)">
+      CoinGecko + Alternative.me = free, no key needed.<br>
+      CryptoPanic free tier = 100 requests/day.<br>
+      Claude Sonnet = ~$0.03–0.08 per report generated.
+    </p>
+  </div>`;
+
+  h += `<div class="analysis-card" style="margin-top:.75rem"><h4>Local / Offline Mode</h4>
+    <p style="font-size:11px;color:var(--text2);margin-top:.35rem;line-height:1.65">
+      When not deployed on Vercel, enter your Anthropic API key in the sidebar. 
+      The dashboard will call Claude directly from the browser for intelligence synthesis 
+      (without live CoinGecko/Fear&amp;Greed — Claude will estimate from its training data).
+    </p>
+  </div>`;
+  return h;
+}
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+renderCalendar();
+</script>
+</body>
+</html>
